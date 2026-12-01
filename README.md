@@ -1,22 +1,6 @@
-<div align="center">
+# Geometry is the Top Priority: Accelerating 3D Multimodal Large Language Models via Geometry-centric Token Pruning
 
-# GTPruner
-
-### Geometry is the Top Priority: Accelerating 3D Multimodal Large Language Models via Geometry-centric Token Pruning
-
-**AAAI 2027**
-
-Yuhan Liu, Jingcheng Chen, Yongjian Deng, Yuqi Liu, Jun Peng, Yiyi Zhou, Liujuan Cao
-
-Xiamen University · Nankai University
-
-[![Conference](https://img.shields.io/badge/AAAI-2027-blue)](https://aaai.org/)
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Framework](https://img.shields.io/badge/Framework-PyTorch-orange)](https://pytorch.org/)
-
-**Prune 90% of visual tokens. Retain 95.5% average performance. Achieve 2.68× speedup.**
-
-</div>
+**AAAI 2027** · [Apache 2.0](LICENSE)
 
 ## Overview
 
@@ -62,7 +46,7 @@ Run this example from the repository root:
 
 ```python
 import torch
-from gt_pruner import GTPruner
+from gtpruner import GTPruner
 
 # T frames, N tokens per frame, C feature channels.
 T, N, C = 4, 16, 32
@@ -84,7 +68,7 @@ print(result.coordinates.shape)    # [6, 3]
 print(result.frame_indices.shape)  # [6]
 ```
 
-The retained token budget is `K = max(1, int(T * N * keep_ratio))`.
+The retained token budget is `K = max(1, int(T * N * keep_ratio))`. When `K >= T`, at least one token is retained from every frame; otherwise, anchors from the `K` highest-scoring frames are retained.
 `coordinates[t, n]` must be the native continuous 3D coordinate of `features[t, n]`, in a shared scene coordinate system. The coordinate unit must match `sigma` (e.g., meters). Random inputs above demonstrate the API only.
 
 ## Using GTPruner with Video-3D-LLM and 3DRS
@@ -114,7 +98,7 @@ For both backbones, start from `llava/model/llava_arch.py`: inspect `encode_imag
 In the backbone's visual-input preparation path, call GTPruner once visual features and matching native 3D coordinates are available, before the visual sequence is inserted into the language model. Use the same token grid and frame order for both inputs.
 
 ```python
-from gt_pruner import GTPruner, prepare_gtpruner_coordinates
+from gtpruner import GTPruner, prepare_gtpruner_coordinates
 
 # visual_features: [T, N, C]
 # dense_world_coordinates: [T, H, W, 3], aligned with the processed images.
@@ -131,6 +115,18 @@ selected_coordinates = result.coordinates  # [K, 3]
 ```
 
 If token-level coordinates already have shape `[T, N, 3]`, pass them directly. Apply the backbone's image resizing, cropping, and token-grid transformations consistently to the coordinate maps. Use continuous native coordinates for pruning; gather any quantized coordinates used for positional encoding separately.
+
+For a known fixed patch size, coordinate pooling can instead use:
+
+```python
+coordinates = prepare_gtpruner_coordinates(
+    dense_world_coordinates,
+    patch_size=(patch_height, patch_width),
+    reduction="mean",
+)
+```
+
+Use the backbone's actual patch size. Fixed-size pooling discards incomplete boundary patches; `target_shape` uses adaptive pooling. The output coordinate grid must exactly match the visual feature grid.
 
 ### 3. Keep the remaining visual metadata aligned
 
@@ -161,7 +157,7 @@ The submodules retain their upstream implementations. The snippets describe the 
 | `diffusion_iter` | Number of propagation iterations | `5` |
 | `gits_backend` | `streaming` or `pairwise_cache` | Implementation option |
 
-The constructor defaults to `keep_ratio=0.9`; set it explicitly for the desired pruning ratio. `streaming` computes suppression relations on demand. `pairwise_cache` caches them with quadratic boolean-memory cost. See [the usage guide](GTPruner_USAGE.md) for coordinate preparation and API details.
+The constructor defaults to `keep_ratio=0.9`; set it explicitly for the desired pruning ratio. `streaming` computes suppression relations on demand. `pairwise_cache` caches them with quadratic boolean-memory cost.
 
 ## Citation
 
