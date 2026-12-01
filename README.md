@@ -16,7 +16,7 @@ GTPruner uses native token-level 3D coordinates to preserve spatial coverage whi
 
 ## Results
 
-Paper-reported average performance retention across ScanRefer, Multi3DRefer, Scan2Cap, ScanQA, and SQA3D:
+Average performance retention across ScanRefer, Multi3DRefer, Scan2Cap, ScanQA, and SQA3D:
 
 | Backbone | Visual tokens pruned | Average performance retained |
 | :--- | :---: | :---: |
@@ -25,7 +25,7 @@ Paper-reported average performance retention across ScanRefer, Multi3DRefer, Sca
 | Video-3D-LLM | **90%** | **95.5%** |
 | 3DRS | **90%** | **92.4%** |
 
-On Video-3D-LLM at 90% pruning, the paper reports **2.68× end-to-end speedup** and **0.032 s pruning overhead**, measured on a single NVIDIA A800. These are the paper's experimental results; latency depends on hardware, model configuration, and implementation settings.
+At 90% pruning, GTPruner achieves **2.68× end-to-end speedup** with **0.032 s pruning overhead** on Video-3D-LLM (single NVIDIA A800).
 
 ## Installation
 
@@ -40,7 +40,7 @@ If you have already cloned the repository:
 git submodule update --init --recursive
 ```
 
-The standalone pruning module requires **PyTorch**. Install a PyTorch build appropriate for your CUDA environment following the [official instructions](https://pytorch.org/get-started/locally/). To run a backbone, follow its own environment setup rather than installing both upstream projects into the same environment.
+GTPruner requires only [PyTorch](https://pytorch.org/get-started/locally/). For backbone dependencies, follow the corresponding upstream README.
 
 ## Quick Start
 
@@ -71,7 +71,7 @@ print(result.frame_indices.shape)  # [6]
 ```
 
 The retained token budget is `K = max(1, int(T * N * keep_ratio))`. When `K >= T`, at least one token is retained from every frame; otherwise, anchors from the `K` highest-scoring frames are retained.
-`coordinates[t, n]` must be the native continuous 3D coordinate of `features[t, n]`, in a shared scene coordinate system. The coordinate unit must match `sigma` (e.g., meters). Random inputs above demonstrate the API only.
+`coordinates[t, n]` must be the native continuous 3D coordinate of `features[t, n]`, in a shared scene coordinate system. The coordinate unit must match `sigma` (e.g., meters).
 
 ## Using GTPruner with Video-3D-LLM and 3DRS
 
@@ -84,9 +84,9 @@ The upstream projects are included as Git submodules, each pinned to a specific 
 
 ### 1. Prepare a backbone
 
-Follow the selected upstream README to install its environment and obtain its checkpoints, datasets, and preprocessing outputs. GTPruner itself introduces no additional learned checkpoint.
+Follow the upstream README for environment setup, checkpoints, and data preparation.
 
-Make the root module importable when running from an upstream directory. From the GTPruner root:
+From the GTPruner root, add the module to `PYTHONPATH`:
 
 ```bash
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
@@ -95,9 +95,7 @@ cd Video-3D-LLM  # Or 3DRS.
 
 ### 2. Prune aligned visual features and coordinates
 
-For both backbones, start from `llava/model/llava_arch.py`: inspect `encode_images` / `encode_multimodals` for visual feature preparation and `prepare_inputs_labels_for_multimodal` for coordinate handling and language-model sequence assembly. Insert pruning after the backbone has completed operations requiring the original dense token grid.
-
-In the backbone's visual-input preparation path, call GTPruner once visual features and matching native 3D coordinates are available, before the visual sequence is inserted into the language model. Use the same token grid and frame order for both inputs.
+In both backbones, edit `llava/model/llava_arch.py`. Visual features are prepared in `encode_images` / `encode_multimodals`; coordinates and LLM inputs are assembled in `prepare_inputs_labels_for_multimodal`. Call GTPruner after operations requiring the dense token grid and before inserting visual tokens into the LLM. Features and coordinates must share the same token grid and frame order.
 
 ```python
 from gtpruner import GTPruner, prepare_gtpruner_coordinates
@@ -128,7 +126,7 @@ coordinates = prepare_gtpruner_coordinates(
 )
 ```
 
-Use the backbone's actual patch size. Fixed-size pooling discards incomplete boundary patches; `target_shape` uses adaptive pooling. The output coordinate grid must exactly match the visual feature grid.
+Use the backbone's actual patch size. Fixed-size pooling discards incomplete boundary patches; `target_shape` uses adaptive pooling.
 
 ### 3. Keep the remaining visual metadata aligned
 
@@ -146,7 +144,7 @@ selected_metadata = token_metadata.flatten(0, 1).index_select(
 
 The output is a flattened, frame-major sequence with variable token counts per frame. Keep it as `[K, C]`; use `result.frame_indices` if the backbone needs frame grouping. Update attention masks, position IDs, visual placeholder expansion, and sequence lengths wherever the backbone derives them from the original token count. Preserve special tokens separately from the patch-token pruning inputs.
 
-The submodules retain their upstream implementations. The snippets describe the integration points; add the pruning call to the selected backbone and then use its official inference and evaluation commands. If batching multiple scenes, prune each scene separately and rebuild the batch padding and masks afterward.
+After adding the pruning call, use the backbone's official inference and evaluation commands. For multi-scene batches, prune each scene separately, then rebuild padding and masks.
 
 ## Parameters
 
@@ -174,7 +172,7 @@ The constructor defaults to `keep_ratio=0.9`; set it explicitly for the desired 
 
 ## Acknowledgements
 
-We thank the authors of [Video-3D-LLM](https://github.com/LaVi-Lab/Video-3D-LLM) and [3DRS](https://github.com/Visual-AI/3DRS) for their open-source implementations. Please also cite the corresponding backbone papers when using their code or models. Each submodule retains its upstream license; dataset and checkpoint terms are provided by their respective sources.
+We thank [Video-3D-LLM](https://github.com/LaVi-Lab/Video-3D-LLM) and [3DRS](https://github.com/Visual-AI/3DRS) for their open-source implementations. Please cite the corresponding papers when using these backbones.
 
 ## License
 
