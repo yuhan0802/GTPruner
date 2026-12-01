@@ -56,14 +56,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 features = torch.randn(T, N, C, device=device)
 coordinates = torch.rand(T, N, 3, device=device)
 
-pruner = GTPruner(
-    keep_ratio=0.10,  # Retain 10% of tokens, i.e., prune 90%.
-    sigma=0.15,
-    windows=1,
-    alpha=0.85,
-    diffusion_iter=5,
-    gits_backend="streaming",
-)
+pruner = GTPruner(keep_ratio=0.10)  # Prune 90% of visual tokens.
 result = pruner(features, coordinates)
 print(result.features.shape)       # [6, 32]
 print(result.coordinates.shape)    # [6, 3]
@@ -107,7 +100,7 @@ coordinates = prepare_gtpruner_coordinates(
     target_shape=(token_grid_height, token_grid_width),
 )
 
-result = GTPruner(keep_ratio=0.10, sigma=0.15, windows=1)(
+result = GTPruner(keep_ratio=0.10)(
     visual_features, coordinates
 )
 selected_visual_features = result.features  # [K, C]
@@ -146,18 +139,11 @@ The output is a flattened, frame-major sequence with variable token counts per f
 
 After adding the pruning call, use the backbone's official inference and evaluation commands. For multi-scene batches, prune each scene separately, then rebuild padding and masks.
 
-## Parameters
+## Pruning Ratio
 
-| Parameter | Description | Paper setting |
-| :--- | :--- | :--- |
-| `keep_ratio` | Fraction of visual tokens retained | `0.10` for 90% pruning |
-| `sigma` | Gaussian bandwidth and spatial suppression radius | `0.15` |
-| `windows` | Temporal neighborhood radius | `1` |
-| `alpha` | Importance propagation damping factor | `0.85` |
-| `diffusion_iter` | Number of propagation iterations | `5` |
-| `gits_backend` | `streaming` or `pairwise_cache` | Implementation option |
-
-The constructor defaults to `keep_ratio=0.9`; set it explicitly for the desired pruning ratio. `streaming` computes suppression relations on demand. `pairwise_cache` caches them with quadratic boolean-memory cost.
+| Parameter | Description |
+| :--- | :--- |
+| `keep_ratio` | Fraction of visual tokens retained: `0.40`, `0.20`, and `0.10` correspond to 60%, 80%, and 90% pruning. |
 
 ## Citation
 
