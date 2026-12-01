@@ -77,8 +77,8 @@ The upstream projects are included as Git submodules, each pinned to a specific 
 
 | Backbone | Local directory | Upstream setup and evaluation |
 | :--- | :--- | :--- |
-| Video-3D-LLM | `third_party/Video-3D-LLM` | [Official instructions](https://github.com/LaVi-Lab/Video-3D-LLM#readme) |
-| 3DRS | `third_party/3DRS` | [Official instructions](https://github.com/Visual-AI/3DRS#readme) |
+| Video-3D-LLM | `Video-3D-LLM` | [Official instructions](https://github.com/LaVi-Lab/Video-3D-LLM#readme) |
+| 3DRS | `3DRS` | [Official instructions](https://github.com/Visual-AI/3DRS#readme) |
 
 ### 1. Prepare a backbone
 
@@ -88,7 +88,7 @@ Make the root module importable when running from an upstream directory. From th
 
 ```bash
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
-cd third_party/Video-3D-LLM  # Or third_party/3DRS.
+cd Video-3D-LLM  # Or 3DRS.
 ```
 
 ### 2. Prune aligned visual features and coordinates
