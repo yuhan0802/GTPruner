@@ -72,8 +72,8 @@ The upstream projects are included as Git submodules, each pinned to a specific 
 
 | Backbone | Local directory | Upstream setup and evaluation |
 | :--- | :--- | :--- |
-| Video-3D-LLM | `Video-3D-LLM` | [Official instructions](https://github.com/LaVi-Lab/Video-3D-LLM#readme) |
-| 3DRS | `3DRS` | [Official instructions](https://github.com/Visual-AI/3DRS#readme) |
+| Video-3D-LLM | `backbone/Video-3D-LLM` | [Official instructions](https://github.com/LaVi-Lab/Video-3D-LLM#readme) |
+| 3DRS | `backbone/3DRS` | [Official instructions](https://github.com/Visual-AI/3DRS#readme) |
 
 ### 1. Prepare a backbone
 
@@ -83,7 +83,7 @@ From the GTPruner root, add the module to `PYTHONPATH`:
 
 ```bash
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
-cd Video-3D-LLM  # Or 3DRS.
+cd backbone/Video-3D-LLM  # Or backbone/3DRS.
 ```
 
 ### 2. Prune aligned visual features and coordinates
