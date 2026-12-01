@@ -1,6 +1,8 @@
 # Geometry is the Top Priority: Accelerating 3D Multimodal Large Language Models via Geometry-centric Token Pruning
 
-**AAAI 2027** · [Apache 2.0](LICENSE)
+[![Conference](https://img.shields.io/badge/AAAI-2027-blue)](https://aaai.org/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Framework](https://img.shields.io/badge/Framework-PyTorch-orange)](https://pytorch.org/)
 
 ## Overview
 
