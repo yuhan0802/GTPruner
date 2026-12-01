@@ -25,7 +25,7 @@ Average performance retention across ScanRefer, Multi3DRefer, Scan2Cap, ScanQA, 
 | Video-3D-LLM | **90%** | **95.5%** |
 | 3DRS | **90%** | **92.4%** |
 
-At 90% pruning, GTPruner achieves **2.68× end-to-end speedup** with **0.032 s pruning overhead** on Video-3D-LLM (single NVIDIA A800).
+At 90% pruning, GTPruner achieves **2.68× end-to-end speedup** with **0.032 s pruning overhead** on Video-3D-LLM.
 
 ## Installation
 
