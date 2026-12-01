@@ -56,7 +56,7 @@ device = "cuda" if torch.cuda.is_available() else "cpu"
 features = torch.randn(T, N, C, device=device)
 coordinates = torch.rand(T, N, 3, device=device)
 
-pruner = GTPruner(keep_ratio=0.10)  # Prune 90% of visual tokens.
+pruner = GTPruner(keep_ratio=0.10, sigma=0.15, windows=1)  # Prune 90% of visual tokens.
 result = pruner(features, coordinates)
 print(result.features.shape)       # [6, 32]
 print(result.coordinates.shape)    # [6, 3]
@@ -100,7 +100,7 @@ coordinates = prepare_gtpruner_coordinates(
     target_shape=(token_grid_height, token_grid_width),
 )
 
-result = GTPruner(keep_ratio=0.10)(
+result = GTPruner(keep_ratio=0.10, sigma=0.15, windows=1)(
     visual_features, coordinates
 )
 selected_visual_features = result.features  # [K, C]
@@ -115,7 +115,6 @@ For a known fixed patch size, coordinate pooling can instead use:
 coordinates = prepare_gtpruner_coordinates(
     dense_world_coordinates,
     patch_size=(patch_height, patch_width),
-    reduction="mean",
 )
 ```
 
@@ -139,11 +138,13 @@ The output is a flattened, frame-major sequence with variable token counts per f
 
 After adding the pruning call, use the backbone's official inference and evaluation commands. For multi-scene batches, prune each scene separately, then rebuild padding and masks.
 
-## Pruning Ratio
+## Parameters
 
-| Parameter | Description |
-| :--- | :--- |
-| `keep_ratio` | Fraction of visual tokens retained: `0.40`, `0.20`, and `0.10` correspond to 60%, 80%, and 90% pruning. |
+| Parameter | Description | Paper setting |
+| :--- | :--- | :--- |
+| `keep_ratio` | Fraction of visual tokens retained | `0.40` / `0.20` / `0.10` for 60% / 80% / 90% pruning |
+| `sigma` (σ) | Gaussian bandwidth and spatial suppression radius | `0.15` |
+| `windows` (w) | Temporal window radius | `1` |
 
 ## Citation
 
