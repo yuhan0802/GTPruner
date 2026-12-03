@@ -77,7 +77,7 @@ The upstream projects are included as Git submodules, each pinned to a specific 
 
 ### 1. Prepare a backbone
 
-Follow the upstream README for environment setup, checkpoints, and data preparation.
+Follow the upstream README for environment setup and checkpoints. For dataset construction, please refer to the [data preparation instructions in Video-3D-LLM](https://github.com/LaVi-Lab/Video-3D-LLM/blob/main/scripts/3d/preprocessing/README.md).
 
 From the GTPruner root, add the module to `PYTHONPATH`:
 
